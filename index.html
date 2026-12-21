@@ -120,7 +120,7 @@ footer{text-align:center;color:#71839c;padding:30px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://xzgvjixzgsxyiawfmwdd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_r4pc0Wb2O1Eoap4yAeIVgg_Fr1ghuHy';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6Z3ZqaXh6Z3N4eWlhd2Ztd2RkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjUyNjAsImV4cCI6MjExMzQ0MTI2MH0.j5iJnfoON1K0fWUxLKS9pEb2ew34RZqPAmz6TfesYYc';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 function openCreateModal(){ if(!currentUser){ alert('Login first'); location.href='login.html'; return; } serverModal.style.display='flex'; }
