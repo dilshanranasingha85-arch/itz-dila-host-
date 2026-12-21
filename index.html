@@ -3,55 +3,103 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>itz.dila.host</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>itz.dila.host | Dashboard</title>
 <style>
-body {
-  margin: 0;
-  background: #0b1020;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1425;color:#eef4ff;
+ font-family:Arial,sans-serif;
 }
-header {
-  padding: 25px;
-  background: #151d32;
-  font-size: 25px;
-  font-weight: bold;
+header{
+ background:#111f35;padding:20px;
+ border-bottom:1px solid #263954;
+ display:flex;justify-content:space-between;
+ align-items:center;
 }
-main { padding: 55px 20px; }
-h1 { color: #35dc91; }
-button {
-  background: #20c982;
-  color: #07140e;
-  border: 0;
-  padding: 14px 28px;
-  border-radius: 8px;
-  font-size: 16px;
+.logo{font-size:22px;font-weight:bold;color:#55a8ff}
+main{max-width:1100px;margin:auto;padding:25px}
+.welcome{margin:25px 0}
+.muted{color:#91a4bf}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:15px;
 }
-.card {
-  background: #151d32;
-  padding: 25px;
-  border-radius: 15px;
-  margin: 20px auto;
-  max-width: 350px;
+.card{
+ background:#14233a;border:1px solid #263954;
+ border-radius:12px;padding:20px;
+ margin-bottom:16px;
+}
+.number{font-size:28px;font-weight:bold;margin-top:10px}
+button{
+ border:0;border-radius:7px;padding:12px 18px;
+ background:#2686ed;color:white;font-weight:bold;
+ cursor:pointer;
+}
+button.secondary{background:#263954}
+.status{color:#f5c66a;font-weight:bold}
+.server{display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap}
+footer{text-align:center;color:#71839c;padding:30px}
+@media(max-width:550px){
+ .grid{grid-template-columns:1fr}
+ main{padding:15px}
 }
 </style>
 </head>
 <body>
-<header>itz.dila.host</header>
+<header>
+ <div class="logo">itz.dila.host</div>
+ <div class="muted">Control Panel</div>
+</header>
 <main>
-<h1>Minecraft Hosting</h1>
-<p>Your own Minecraft server starts here.</p>
-<div class="card">
-<h2>Premium Performance</h2>
-<p>Powerful Minecraft Hosting</p>
-<p>8GB+ RAM Plans</p>
-<p>24/7 Hosting Goal</p>
-<button onclick="alert('Coming Soon!')">
-Get Started
-</button>
-</div>
+ <div class="welcome">
+  <p class="muted">CONTROL PANEL / OVERVIEW</p>
+  <h1>Welcome to Dila Host</h1>
+  <p class="muted">Manage your Minecraft servers in one place.</p>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <div class="muted">Total Servers</div>
+   <div class="number">0</div>
+  </div>
+  <div class="card">
+   <div class="muted">RAM Capacity Goal</div>
+   <div class="number">8GB+</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>My Servers</h2>
+  <p class="muted">Your Minecraft servers will appear here.</p>
+  <div class="server">
+   <div>
+    <strong>My Minecraft Server</strong>
+    <p class="status" id="status">Not Connected</p>
+   </div>
+   <button onclick="alert('Server creation will be connected later!')">
+    + Create Server
+   </button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Hosting Features</h2>
+  <p>✓ Minecraft Java Support</p>
+  <p>✓ Server Management Panel</p>
+  <p>✓ RAM Allocation Goal: 8GB+</p>
+  <p>✓ Custom Server Addresses</p>
+  <p>✓ Console and File Manager (planned)</p>
+ </div>
+
+ <div class="card">
+  <h2>Need Help?</h2>
+  <p class="muted">Welcome to itz.dila.host support.</p>
+  <button class="secondary"
+  onclick="alert('Support coming soon!')">Contact Support</button>
+ </div>
 </main>
+<footer>© 2026 itz.dila.host | Minecraft Hosting</footer>
 </body>
 </html>
