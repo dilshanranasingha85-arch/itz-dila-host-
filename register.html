@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register | itz.dila.host</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       margin: 0;
@@ -49,6 +50,11 @@
       font-weight: bold;
       cursor: pointer;
     }
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
     .link {
       display: block;
       text-align: center;
@@ -62,11 +68,50 @@
 <body>
   <div class="card">
     <h2>Create Account</h2>
-    <input type="text" placeholder="Minecraft Username">
-    <input type="email" placeholder="Email Address">
-    <input type="password" placeholder="Password">
-    <button type="button">Register</button>
+    <input type="text" id="username" placeholder="Minecraft Username" required>
+    <input type="email" id="email" placeholder="Email Address" required>
+    <input type="password" id="password" placeholder="Password (min 6 chars)" required>
+    <button type="button" onclick="registerUser()">Register</button>
+    <div id="msg" class="msg"></div>
     <a class="link" href="login.html">Already have an account? Login</a>
   </div>
+
+  <script>
+    const SUPABASE_URL = 'https://xzgvjixzgsxyiawfmwdd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_r4pc0wbZ01Eoap4yAeiVgg_FrIghuHy';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function registerUser() {
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+
+      if (!username || !email || !password) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Please fill all fields.';
+        return;
+      }
+
+      msg.style.color = '#94a3b8';
+      msg.textContent = 'Creating account...';
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: { minecraft_username: username }
+        }
+      });
+
+      if (error) {
+        msg.style.color = '#f87171';
+        msg.textContent = error.message;
+      } else {
+        msg.style.color = '#4ade80';
+        msg.textContent = 'Account created! You can now log in.';
+      }
+    }
+  </script>
 </body>
 </html>
