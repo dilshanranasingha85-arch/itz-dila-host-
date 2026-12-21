@@ -102,5 +102,38 @@ footer{text-align:center;color:#71839c;padding:30px}
  </div>
 </main>
 <footer>© 2026 itz.dila.host | Minecraft Hosting</footer>
+</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://xzgvjixzgsxyiawfmwdd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_r4pc0wbZ01Eoap4yAeiVgg_FrIghuHy';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function checkUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    if (session && session.user) {
+      const email = session.user.email;
+      const mcName = session.user.user_metadata?.minecraft_username || email;
+
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = `Welcome, ${mcName}`;
+
+      const loginLink = Array.from(document.querySelectorAll('a')).find(a =>
+        a.textContent.trim().toLowerCase() === 'login'
+      );
+      if (loginLink) {
+        const btn = document.createElement('button');
+        btn.textContent = 'Logout';
+        btn.style.cssText = 'background:#3a86ff;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:bold;';
+        btn.onclick = async () => {
+          await supabaseClient.auth.signOut();
+          window.location.href = 'login.html';
+        };
+        loginLink.replaceWith(btn);
+      }
+    }
+  }
+  checkUser();
+</script>
 </body>
 </html>
