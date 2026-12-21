@@ -101,39 +101,58 @@ footer{text-align:center;color:#71839c;padding:30px}
   onclick="alert('Support coming soon!')">Contact Support</button>
  </div>
 </main>
-<footer>© 2026 itz.dila.host | Minecraft Hosting</footer>
-</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>© 2026 itz.dila.host | Minecraft Hosting</footer><div id="serverModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;padding:16px;z-index:999;">
+  <div style="background:#111b2e;border:1px solid #263954;border-radius:12px;padding:20px;width:100%;max-width:380px;">
+    <h3 style="margin:0 0 12px;">Create Minecraft Server</h3>
+    <input id="srvName" type="text" placeholder="Server Name" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #263954;background:#0b1325;color:#fff;">
+    <input id="srvVersion" type="text" value="Paper 1.21.4" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #263954;background:#0b1325;color:#fff;">
+    <select id="srvRam" style="width:100%;padding:10px;margin-bottom:14px;border-radius:8px;border:1px solid #263954;background:#0b1325;color:#fff;">
+      <option value="2">2 GB RAM</option>
+      <option value="4" selected>4 GB RAM</option>
+      <option value="6">6 GB RAM</option>
+      <option value="8">8 GB RAM</option>
+    </select>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="secondary" onclick="closeCreateModal()">Cancel</button>
+      <button type="button" onclick="createServer()">Create</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = 'https://xzgvjixzgsxyiawfmwdd.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_r4pc0wbZ01Eoap4yAeiVgg_FrIghuHy';
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  async function checkUser() {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-
-    if (session && session.user) {
-      const email = session.user.email;
-      const mcName = session.user.user_metadata?.minecraft_username || email;
-
-      const h1 = document.querySelector('h1');
-      if (h1) h1.textContent = `Welcome, ${mcName}`;
-
-      const loginLink = Array.from(document.querySelectorAll('a')).find(a =>
-        a.textContent.trim().toLowerCase() === 'login'
-      );
-      if (loginLink) {
-        const btn = document.createElement('button');
-        btn.textContent = 'Logout';
-        btn.style.cssText = 'background:#3a86ff;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:bold;';
-        btn.onclick = async () => {
-          await supabaseClient.auth.signOut();
-          window.location.href = 'login.html';
-        };
-        loginLink.replaceWith(btn);
-      }
-    }
-  }
-  checkUser();
+const SUPABASE_URL = 'https://xzgvjixzgsxyiawfmwdd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_r4pc0Wb2O1Eoap4yAeIVgg_Fr1ghuHy';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+function openCreateModal(){ if(!currentUser){ alert('Login first'); location.href='login.html'; return; } serverModal.style.display='flex'; }
+function closeCreateModal(){ serverModal.style.display='none'; }
+async function loadServers(){
+  const { data } = await supabaseClient.from('servers').select('*').order('created_at',{ascending:false});
+  if(!data) return;
+  const n = document.querySelector('.grid .card .number'); if(n) n.textContent = data.length;
+  const box = document.querySelector('.server')?.parentElement; if(!box) return;
+  document.getElementById('serverList')?.remove();
+  const d = document.createElement('div'); d.id='serverList';
+  d.innerHTML = data.map(s=>`<div class="server" style="padding:10px 0;border-top:1px solid #263954;"><div><strong>${s.name}</strong><div class="muted">${s.version} • ${s.ram_gb} GB</div></div><span class="status">${s.status}</span></div>`).join('');
+  box.appendChild(d);
+}
+async function createServer(){
+  const name = srvName.value.trim(); if(!name) return alert('Enter name');
+  const { error } = await supabaseClient.from('servers').insert({ user_id: currentUser.id, name, version: srvVersion.value.trim()||'Paper 1.21.4', ram_gb: +srvRam.value });
+  if(error) return alert(error.message);
+  srvName.value=''; closeCreateModal(); loadServers();
+}
+async function checkUser(){
+  const { data:{ session } } = await supabaseClient.auth.getSession();
+  if(!session?.user) return;
+  currentUser = session.user;
+  const mc = session.user.user_metadata?.minecraft_username || session.user.email;
+  const h1 = document.querySelector('h1'); if(h1) h1.textContent = `Welcome, ${mc}`;
+  const a = Array.from(document.querySelectorAll('a')).find(x=>x.textContent.trim().toLowerCase()==='login');
+  if(a){ const b=document.createElement('button'); b.textContent='Logout'; b.onclick=async()=>{await supabaseClient.auth.signOut(); location.href='login.html';}; a.replaceWith(b); }
+  loadServers();
+}
+checkUser();
 </script>
 </body>
 </html>
