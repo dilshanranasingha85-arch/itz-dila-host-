@@ -116,17 +116,23 @@ footer{text-align:center;color:#71839c;padding:30px}
       <button type="button" onclick="createServer()">Create</button>
     </div>
   </div>
-</div><div id="serverDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
+<div id="serverDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#111b2e;border:1px solid #263954;border-radius:12px;padding:20px;width:100%;max-width:400px;">
     <h3 id="detName" style="margin:0 0 8px;">Server Name</h3>
     <p id="detMeta" style="margin:0 0 12px;color:#94a3b8;font-size:14px;"></p>
     <label style="font-size:12px;color:#94a3b8;">Server IP / Address</label>
-    <input id="detHost" type="text" readonly placeholder="Not assigned yet" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #263954;background:#0b1220;color:#fff;box-sizing:border-box;">
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
+    <div style="display:flex;align-items:center;margin:6px 0 12px;border-radius:8px;border:1px solid #263954;background:#0b1220;overflow:hidden;">
+      <input id="detSub" type="text" placeholder="myserver" style="flex:1;padding:10px;border:0;background:transparent;color:#fff;outline:none;min-width:0;">
+      <span style="padding:10px 12px;color:#94a3b8;font-size:13px;background:#162238;border-left:1px solid #263954;">.itz.dila.host</span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
       <button type="button" class="secondary" onclick="copyServerIp()">Copy IP</button>
+      <button type="button" class="secondary" onclick="saveServerIp()">Save IP</button>
       <button type="button" onclick="serverDetailModal.style.display='none'">Close</button>
     </div>
   </div>
+  </div>
+ 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -137,6 +143,7 @@ let currentUser = null;
 function openCreateModal(){ if(!currentUser){ alert('Login first'); location.href='login.html'; return; } serverModal.style.display='flex'; }
 function closeCreateModal(){ serverModal.style.display='none'; }
 let serversCache = [];
+let activeServerId = null;
 
 async function loadServers(){
   const { data } = await supabaseClient.from('servers').select('*').order('created_at', { ascending: false });
@@ -164,17 +171,32 @@ async function loadServers(){
 function openServerDetail(id){
   const s = serversCache.find(x => String(x.id) === String(id));
   if(!s) return;
+  activeServerId = s.id;
   detName.textContent = s.name;
   detMeta.textContent = `${s.version || ''} · ${s.ram || 4} GB · ${s.status || 'Offline'}`;
-  detHost.value = s.host || 'Not assigned yet';
+  detSub.value = (s.host || '').replace(/\.itz\.dila\.host$/i, '');
   serverDetailModal.style.display = 'flex';
 }
 
-function copyServerIp(){
-  if(!detHost.value || detHost.value === 'Not assigned yet') return alert('No IP assigned yet');
-  navigator.clipboard.writeText(detHost.value);
-  alert('IP copied!');
+async function saveServerIp(){
+  if(!activeServerId) return;
+  const sub = detSub.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if(!sub) return alert('Enter a subdomain name (letters, numbers, -)');
+  const fullHost = `${sub}.itz.dila.host`;
+  const { error } = await supabaseClient.from('servers').update({ host: fullHost }).eq('id', activeServerId);
+  if(error) return alert(error.message);
+  detSub.value = sub;
+  await loadServers();
+  alert(`Saved: ${fullHost}`);
 }
+
+function copyServerIp(){
+  const sub = detSub.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if(!sub) return alert('No IP assigned yet');
+  navigator.clipboard.writeText(`${sub}.itz.dila.host`);
+  alert(`Copied: ${sub}.itz.dila.host`);
+}
+
 async function createServer(){
   const name = srvName.value.trim(); if(!name) return alert('Enter name');
   const { error } = await supabaseClient.from('servers').insert({ user_id: currentUser.id, name, version: srvVersion.value.trim()||'Paper 1.21.4', ram_gb: +srvRam.value });
