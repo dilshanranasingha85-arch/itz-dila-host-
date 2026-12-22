@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Manager - itz.dila.host</title>
+    <style>
+        body { font-family: sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 20px; }
+        .nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        .tab-btn { background: #1e293b; border: none; color: #fff; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        .tab-btn.active { background: #3b82f6; }
+        .panel { display: none; background: #1e293b; padding: 20px; border-radius: 8px; }
+        .panel.active { display: block; }
+        input[type="text"], button { padding: 10px; border-radius: 5px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+        button { background: #3b82f6; cursor: pointer; border: none; }
+        .console { background: #000; color: #0f0; font-family: monospace; padding: 15px; border-radius: 5px; height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <h2>DR Server Control Panel</h2>
+
+    <div class="nav">
+        <button class="tab-btn active" onclick="switchTab('ip')">IP Settings</button>
+        <button class="tab-btn" onclick="switchTab('plugins')">Plugins</button>
+        <button class="tab-btn" onclick="switchTab('files')">Files</button>
+        <button class="tab-btn" onclick="switchTab('console')">Console</button>
+    </div>
+
+    <!-- IP Tab -->
+    <div id="ip" class="panel active">
+        <h3>Change Server IP</h3>
+        <p>Current domain: <strong><span id="current-ip">dila.itz.dila.host</span></strong></p>
+        <input type="text" id="custom-subdomain" placeholder="Enter subdomain (e.g. survival)">
+        <button onclick="updateIp()">Save IP</button>
+    </div>
+
+    <!-- Plugins Tab -->
+    <div id="plugins" class="panel">
+        <h3>Manage Plugins</h3>
+        <p>Install or remove plugins for your server.</p>
+        <ul>
+            <li>EssentialsX - <button>Remove</button></li>
+            <li>Vault - <button>Remove</button></li>
+        </ul>
+        <input type="text" placeholder="Plugin name to install">
+        <button>Install</button>
+    </div>
+
+    <!-- Files Tab -->
+    <div id="files" class="panel">
+        <h3>File Manager</h3>
+        <p>Browse and edit your server files.</p>
+        <!-- File browser UI placeholder -->
+    </div>
+
+    <!-- Console Tab -->
+    <div id="console" class="panel">
+        <h3>Server Console</h3>
+        <div class="console" id="console-output">[INFO] Server is running on 4GB RAM...</div>
+        <br>
+        <input type="text" id="console-input" placeholder="Type command (e.g. op dila)">
+        <button onclick="sendCommand()">Send</button>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function updateIp() {
+            const sub = document.getElementById('custom-subdomain').value;
+            if (sub) {
+                document.getElementById('current-ip').textContent = `${sub}.itz.dila.host`;
+                alert('IP updated successfully!');
+            }
+        }
+
+        function sendCommand() {
+            const cmd = document.getElementById('console-input').value;
+            if (cmd) {
+                const consoleOutput = document.getElementById('console-output');
+                consoleOutput.innerHTML += `<div>> ${cmd}</div>`;
+                document.getElementById('console-input').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
