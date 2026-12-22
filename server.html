@@ -3,127 +3,435 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Server Manager - itz.dila.host</title>
+    <title>Server Dashboard - MCServerHost Style</title>
     <style>
-        body { font-family: sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 20px; }
-        .header { display: flex; align-items: center; justify-content: space-between; background: #1e293b; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        .server-avatar { width: 60px; height: 60px; border-radius: 8px; background: #334155; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; position: relative; }
-        .server-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .server-avatar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-        .server-actions { display: flex; gap: 10px; }
-        .btn { padding: 10px 15px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; }
-        .btn-start { background: #10b981; color: #fff; }
-        .btn-restart { background: #f59e0b; color: #fff; }
-        .btn-stop { background: #ef4444; color: #fff; }
-        .ip-box { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .ip-text { font-family: monospace; font-size: 1.2rem; }
-        .btn-copy { background: #3b82f6; color: #fff; }
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .card { background: #1e293b; padding: 20px; border-radius: 8px; }
-        select, input[type="number"] { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; border: 1px solid #334155; background: #0f172a; color: #fff; }
-        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; background: #10b981; }
+        :root {
+            --bg: #07090d;
+            --panel: #0e131a;
+            --panel-2: #131a24;
+            --border: #1e293b;
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --blue: #3b82f6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            padding: 16px 12px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 6px;
+        }
+        .brand-badge {
+            width: 34px; height: 34px; border-radius: 8px;
+            background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4);
+            display: grid; place-items: center; color: var(--green); font-weight: 700;
+        }
+        .nav-section-title {
+            font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+            color: var(--muted); padding: 6px 10px 2px;
+        }
+        .nav-btn {
+            width: 100%; text-align: left; background: transparent; border: none;
+            color: var(--muted); padding: 9px 12px; border-radius: 8px;
+            cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+        .nav-btn.active {
+            background: rgba(34,197,94,.14); color: #86efac;
+            border: 1px solid rgba(34,197,94,.3);
+        }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar {
+            height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+            position: sticky; top: 0; z-index: 10;
+        }
+        .menu-toggle {
+            display: none; background: var(--panel-2); color: var(--text);
+            border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+        }
+        .content { padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+        /* Banners & Cards */
+        .card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 12px; padding: 16px; margin-bottom: 14px;
+        }
+        .power-banner {
+            display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+            background: linear-gradient(90deg, rgba(34,197,94,.08), rgba(14,19,26,1));
+        }
+        .btn {
+            border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
+            cursor: pointer; color: #fff; font-size: 13px;
+        }
+        .btn-green { background: var(--green-dark); color: #ecfdf5; }
+        .btn-amber { background: #b45309; }
+        .btn-red { background: #b91c1c; }
+        .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 12px; margin-bottom: 14px;
+        }
+        .stat-label { font-size: 12px; color: var(--muted); }
+        .stat-val { font-size: 20px; font-weight: 700; margin-top: 6px; }
+        .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+        .meta-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px; margin-bottom: 14px;
+        }
+        .meta-box {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+        .warn-box {
+            background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.35);
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; color: #fde68a; font-size: 13px;
+        }
+
+        .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+        input, select {
+            width: 100%; background: var(--bg); color: var(--text);
+            border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px;
+        }
+        .icon-drop {
+            border: 1px dashed #334155; border-radius: 10px; padding: 14px;
+            display: flex; align-items: center; gap: 14px; cursor: pointer; position: relative;
+        }
+        .icon-drop img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #1e293b; }
+        .icon-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .console-box {
+            background: #040609; border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; height: 280px; overflow-y: auto; font-family: monospace; font-size: 12px; color: #86efac;
+        }
+        .console-form { display: flex; gap: 8px; margin-top: 10px; }
+
+        @media (max-width: 900px) {
+            .menu-toggle { display: inline-block; }
+            .sidebar {
+                position: fixed; left: -260px; top: 54px; bottom: 0; z-index: 20; transition: .2s;
+            }
+            .sidebar.open { left: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .two-col, .form-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-
-    <!-- Server Header -->
-    <div class="header">
-        <div style="display: flex; gap: 15px; align-items: center;">
-            <div class="server-avatar" id="avatar-container">
-                <span id="avatar-text">Upload</span>
-                <input type="file" id="avatar-upload" accept="image/*">
-            </div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-badge">MC</div>
             <div>
-                <h2 style="margin: 0;">DR Survival Server</h2>
-                <span class="status-badge" id="server-status">ONLINE</span>
+                <div style="font-weight:700;font-size:14px;" id="side-name">ObsidianServerx</div>
+                <div style="font-size:11px;color:#4ade80;" id="side-status">● Asleep</div>
             </div>
         </div>
-        <div class="server-actions">
-            <button class="btn btn-start" onclick="setServerState('ONLINE')">Start</button>
-            <button class="btn btn-restart" onclick="setServerState('RESTARTING')">Restart</button>
-            <button class="btn btn-stop" onclick="setServerState('OFFLINE')">Stop</button>
-        </div>
-    </div>
-
-    <!-- IP Box -->
-    <div class="ip-box">
-        <div>
-            <span>Server IP Address:</span>
-            <div class="ip-text" id="ip-address">play.itz.dila.host</div>
-        </div>
-        <button class="btn btn-copy" onclick="copyIp()">Copy IP</button>
-    </div>
-
-    <!-- Server Controls Dashboard -->
-    <div class="dashboard-grid">
-        
-        <div class="card">
-            <h3>Game Mode</h3>
-            <select onchange="console.log('Gamemode:', this.value)">
-                <option value="survival">Survival</option>
-                <option value="creative">Creative</option>
-                <option value="adventure">Adventure</option>
-            </select>
+        <div style="display:flex;gap:6px;">
+            <button class="btn btn-green" style="flex:1;" onclick="setPower('ONLINE')">Start</button>
+            <button class="btn btn-amber" onclick="setPower('RESTARTING')">↻</button>
+            <button class="btn btn-red" onclick="setPower('OFFLINE')">■</button>
         </div>
 
-        <div class="card">
-            <h3>Difficulty</h3>
-            <select onchange="console.log('Difficulty:', this.value)">
-                <option value="peaceful">Peaceful</option>
-                <option value="easy">Easy</option>
-                <option value="normal" selected>Normal</option>
-                <option value="hard">Hard</option>
-            </select>
-        </div>
+        <div class="nav-section-title">Navigation</div>
+        <button class="nav-btn active" onclick="openTab('dashboard', this)">Dashboard</button>
+        <button class="nav-btn" onclick="openTab('console', this)">Console</button>
+        <button class="nav-btn" onclick="openTab('files', this)">File manager</button>
+        <button class="nav-btn" onclick="openTab('plugins', this)">Plugin installer</button>
 
-        <div class="card">
-            <h3>Online Mode</h3>
-            <select onchange="console.log('Online Mode:', this.value)">
-                <option value="true">Enabled (Cracked/Premium)</option>
-                <option value="false">Disabled</option>
-            </select>
-        </div>
+        <div class="nav-section-title">Software</div>
+        <button class="nav-btn" onclick="openTab('dashboard', this)">Server software</button>
+        <button class="nav-btn" onclick="openTab('dashboard', this)">Datapacks</button>
+    </aside>
 
-        <div class="card">
-            <h3>Max Players</h3>
-            <input type="number" value="20" min="1" max="100" onchange="console.log('Max Players:', this.value)">
-        </div>
+    <div class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <strong>Servers</strong>
+                <span style="color:var(--muted);font-size:13px;">/ <span id="top-server-name">ObsidianServerx</span></span>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">Frontend Preview (API Not Connected)</span>
+        </header>
 
+        <main class="content">
+            <!-- DASHBOARD TAB -->
+            <section class="tab-panel active" id="tab-dashboard">
+                <div class="card power-banner">
+                    <div>
+                        <h3 style="margin:0 0 4px;" id="power-title">Asleep</h3>
+                        <div style="color:var(--muted);font-size:13px;">Your world is saved. Start it here or connect via address once live.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-green" onclick="setPower('ONLINE')">Start server</button>
+                        <button class="btn btn-red" onclick="setPower('OFFLINE')">Stop</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="card" style="margin:0;">
+                        <div class="stat-label">CPU</div>
+                        <div class="stat-val" id="cpu-val">0.0%</div>
+                        <div class="stat-sub">of 200% max</div>
+                    </div>
+                    <div class="card" style="margin:0;">
+                        <div class="stat-label">MEMORY</div>
+                        <div class="stat-val" id="ram-val">-</div>
+                        <div class="stat-sub">of 4 GB</div>
+                    </div>
+                    <div class="card" style="margin:0;">
+                        <div class="stat-label">DISK</div>
+                        <div class="stat-val">465 MB</div>
+                        <div class="stat-sub">of 10 GB</div>
+                    </div>
+                    <div class="card" style="margin:0;">
+                        <div class="stat-label">UPTIME</div>
+                        <div class="stat-val" id="uptime-val">Offline</div>
+                        <div class="stat-sub" id="uptime-sub">Not currently running</div>
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <div class="meta-box">
+                        <div>
+                            <div class="stat-label">SERVER ADDRESS</div>
+                            <div class="mono" id="ip-text">obsidianservers669.mcsh.gg</div>
+                        </div>
+                        <button class="btn btn-ghost" onclick="copyIp()">Copy</button>
+                    </div>
+                    <div class="meta-box">
+                        <div>
+                            <div class="stat-label">VERSION</div>
+                            <div class="mono">Minecraft Paper 1.21.11</div>
+                        </div>
+                        <span style="font-size:12px;color:#86efac;">Java</span>
+                    </div>
+                </div>
+
+                <div class="warn-box" id="offline-warn">
+                    <strong>Offline mode security warning:</strong> Cracked/offline mode allows players without Mojang auth. Enable whitelist or auth plugin on a real server.
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <h3 style="margin:0;">Server configuration</h3>
+                            <button class="btn btn-ghost" onclick="saveConfig()">Save changes</button>
+                        </div>
+                        <div class="form-grid">
+                            <div>
+                                <label>Max Players</label>
+                                <input type="number" id="cfg-players" value="67">
+                            </div>
+                            <div>
+                                <label>Gamemode</label>
+                                <select id="cfg-gamemode">
+                                    <option value="survival" selected>Survival</option>
+                                    <option value="creative">Creative</option>
+                                    <option value="adventure">Adventure</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Difficulty</label>
+                                <select id="cfg-difficulty">
+                                    <option value="peaceful">Peaceful</option>
+                                    <option value="easy" selected>Easy</option>
+                                    <option value="normal">Normal</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Allow Flight</label>
+                                <select id="cfg-flight">
+                                    <option value="false" selected>No</option>
+                                    <option value="true">Yes</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Cracked server (online-mode)</label>
+                                <select id="cfg-cracked" onchange="toggleWarn()">
+                                    <option value="true" selected>Yes</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>White List</label>
+                                <select id="cfg-whitelist">
+                                    <option value="false" selected>No</option>
+                                    <option value="true">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin:0 0 12px;">Server display</h3>
+                        <label>Server icon</label>
+                        <div class="icon-drop">
+                            <img id="icon-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%231e293b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='11'%3EICON%3C/text%3E%3C/svg%3E" alt="icon">
+                            <div style="font-size:12px;color:var(--muted);">
+                                Drop a picture or tap to choose (PNG/JPG).
+                            </div>
+                            <input type="file" accept="image/*" onchange="loadIcon(this)">
+                        </div>
+                        <div style="margin-top:12px;">
+                            <label>Message of the day (MOTD)</label>
+                            <input type="text" id="motd-input" value="A Minecraft Server">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONSOLE TAB -->
+            <section class="tab-panel" id="tab-console">
+                <div class="card">
+                    <h3 style="margin:0 0 10px;">Live Console (Simulated)</h3>
+                    <div class="console-box" id="console-log">[Panel] Ready. Connect a backend WebSocket for live logs.</div>
+                    <div class="console-form">
+                        <input type="text" id="cmd-input" placeholder="Enter command (e.g. list, say hello)">
+                        <button class="btn btn-green" onclick="sendCmd()">Send</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILES TAB -->
+            <section class="tab-panel" id="tab-files">
+                <div class="card">
+                    <h3 style="margin:0 0 8px;">File manager</h3>
+                    <p style="color:var(--muted);font-size:13px;">server.properties, world/, plugins/, logs/ (backend API required for real editing).</p>
+                </div>
+            </section>
+
+            <!-- PLUGINS TAB -->
+            <section class="tab-panel" id="tab-plugins">
+                <div class="card">
+                    <h3 style="margin:0 0 8px;">Plugin installer</h3>
+                    <p style="color:var(--muted);font-size:13px;">EssentialsX, LuckPerms, ViaVersion, Chunky</p>
+                </div>
+            </section>
+        </main>
     </div>
 
     <script>
-        // Avatar upload preview
-        document.getElementById('avatar-upload').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const container = document.getElementById('avatar-container');
-                    container.innerHTML = `<img src="${event.target.result}" alt="Server Icon"><input type="file" id="avatar-upload" accept="image/*">`;
-                    document.getElementById('avatar-upload').addEventListener('change', arguments.callee);
-                }
-                reader.readAsDataURL(file);
-            }
-        });
-
-        // Copy IP
-        function copyIp() {
-            const ip = document.getElementById('ip-address').textContent;
-            navigator.clipboard.writeText(ip).then(() => {
-                const btn = document.querySelector('.btn-copy');
-                const originalText = btn.textContent;
-                btn.textContent = 'Copied!';
-                setTimeout(() => btn.textContent = originalText, 2000);
-            });
+        function openTab(name, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            if (btn) btn.classList.add('active');
+            document.getElementById('sidebar').classList.remove('open');
         }
 
-        // Server state simulation
-        function setServerState(state) {
-            const badge = document.getElementById('server-status');
-            badge.textContent = state;
-            if (state === 'ONLINE') badge.style.backgroundColor = '#10b981';
-            else if (state === 'RESTARTING') badge.style.backgroundColor = '#f59e0b';
-            else badge.style.backgroundColor = '#ef4444';
+        function setPower(state) {
+            const title = document.getElementById('power-title');
+            const sideStatus = document.getElementById('side-status');
+            const cpu = document.getElementById('cpu-val');
+            const ram = document.getElementById('ram-val');
+            const uptime = document.getElementById('uptime-val');
+            const log = document.getElementById('console-log');
+
+            if (state === 'ONLINE') {
+                title.textContent = 'Online';
+                sideStatus.textContent = '● Online';
+                sideStatus.style.color = '#4ade80';
+                cpu.textContent = '18.4%';
+                ram.textContent = '2.1 GB';
+                uptime.textContent = '0m 12s';
+                log.innerHTML += '\n[INFO] Starting Minecraft server (simulated)...';
+            } else if (state === 'RESTARTING') {
+                title.textContent = 'Restarting';
+                sideStatus.textContent = '● Restarting';
+                sideStatus.style.color = '#fbbf24';
+                log.innerHTML += '\n[INFO] Restarting server (simulated)...';
+            } else {
+                title.textContent = 'Asleep';
+                sideStatus.textContent = '● Asleep';
+                sideStatus.style.color = '#94a3b8';
+                cpu.textContent = '0.0%';
+                ram.textContent = '-';
+                uptime.textContent = 'Offline';
+                log.innerHTML += '\n[INFO] Server stopped (simulated).';
+            }
+        }
+
+        function copyIp() {
+            const ip = document.getElementById('ip-text').textContent.trim();
+            navigator.clipboard.writeText(ip).then(() => alert('Copied: ' + ip));
+        }
+
+        function toggleWarn() {
+            const cracked = document.getElementById('cfg-cracked').value === 'true';
+            document.getElementById('offline-warn').style.display = cracked ? 'block' : 'none';
+        }
+
+        function saveConfig() {
+            const payload = {
+                maxPlayers: document.getElementById('cfg-players').value,
+                gamemode: document.getElementById('cfg-gamemode').value,
+                difficulty: document.getElementById('cfg-difficulty').value,
+                allowFlight: document.getElementById('cfg-flight').value,
+                cracked: document.getElementById('cfg-cracked').value,
+                whitelist: document.getElementById('cfg-whitelist').value,
+                motd: document.getElementById('motd-input').value
+            };
+            localStorage.setItem('mc_cfg_' + new URLSearchParams(location.search).get('id', 'default'), JSON.stringify(payload));
+            alert('Settings saved locally in browser.');
+        }
+
+        function loadIcon(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => { document.getElementById('icon-preview').src = e.target.result; };
+            reader.readAsDataURL(file);
+        }
+
+        function sendCmd() {
+            const inp = document.getElementById('cmd-input');
+            const log = document.getElementById('console-log');
+            if (!inp.value.trim()) return;
+            log.innerHTML += `\n> ${inp.value}`;
+            inp.value = '';
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Load server id from URL if present
+        const sid = new URLSearchParams(location.search).get('id');
+        if (sid) {
+            document.getElementById('top-server-name').textContent = sid;
         }
     </script>
 </body>
