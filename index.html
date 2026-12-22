@@ -157,7 +157,7 @@ async function loadServers(){
   const d = document.createElement('div');
   d.id = 'serverList';
   d.innerHTML = data.map(s => `
-    <div class="server" onclick="openServerDetail('${s.id}')" style="cursor:pointer;padding:10px 0;border-top:1px solid #263954;">
+ <div class="server" onclick="location.href='server.html?id=${encodeURIComponent(s.id)}'" style="cursor:pointer;padding:10px 0;border-top:1px solid #263354;border-bottom:1px solid #263354;margin-bottom:20px;">
       <div>
         <strong>${s.name}</strong>
         <div style="font-size:12px;color:#94a3b8;">${s.version || ''} · ${s.ram || 4} GB</div>
