@@ -3,20 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Server Dashboard - MCServerHost Style</title>
+    <title>Server Dashboard - itz.dila.host</title>
     <style>
         :root {
-            --bg: #07090d;
-            --panel: #0e131a;
-            --panel-2: #131a24;
-            --border: #1e293b;
-            --text: #e5e7eb;
+            --bg: #0b1120;
+            --panel: #0f172a;
+            --panel-2: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
             --muted: #94a3b8;
-            --green: #22c55e;
-            --green-dark: #16a34a;
+            --accent: #3b82f6;
+            --accent-dark: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.16);
+            --accent-text: #93c5fd;
             --amber: #f59e0b;
             --red: #ef4444;
-            --blue: #3b82f6;
         }
         * { box-sizing: border-box; }
         body {
@@ -47,8 +48,8 @@
         }
         .brand-badge {
             width: 34px; height: 34px; border-radius: 8px;
-            background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4);
-            display: grid; place-items: center; color: var(--green); font-weight: 700;
+            background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, 0.45);
+            display: grid; place-items: center; color: var(--accent-text); font-weight: 700;
         }
         .nav-section-title {
             font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
@@ -61,8 +62,8 @@
         }
         .nav-btn:hover { background: var(--panel-2); color: var(--text); }
         .nav-btn.active {
-            background: rgba(34,197,94,.14); color: #86efac;
-            border: 1px solid rgba(34,197,94,.3);
+            background: var(--accent); color: #ffffff;
+            border: 1px solid #60a5fa;
         }
 
         /* Main */
@@ -85,13 +86,14 @@
         }
         .power-banner {
             display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
-            background: linear-gradient(90deg, rgba(34,197,94,.08), rgba(14,19,26,1));
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(15, 23, 42, 1));
         }
         .btn {
             border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
             cursor: pointer; color: #fff; font-size: 13px;
         }
-        .btn-green { background: var(--green-dark); color: #ecfdf5; }
+        .btn-blue { background: var(--accent); color: #ffffff; }
+        .btn-blue:hover { background: var(--accent-dark); }
         .btn-amber { background: #b45309; }
         .btn-red { background: #b91c1c; }
         .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
@@ -115,7 +117,7 @@
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 
         .warn-box {
-            background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.35);
+            background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
             border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; color: #fde68a; font-size: 13px;
         }
 
@@ -127,17 +129,17 @@
             border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px;
         }
         .icon-drop {
-            border: 1px dashed #334155; border-radius: 10px; padding: 14px;
+            border: 1px dashed #475569; border-radius: 10px; padding: 14px;
             display: flex; align-items: center; gap: 14px; cursor: pointer; position: relative;
         }
-        .icon-drop img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #1e293b; }
+        .icon-drop img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--panel-2); }
         .icon-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
         .console-box {
-            background: #040609; border: 1px solid var(--border); border-radius: 10px;
-            padding: 12px; height: 280px; overflow-y: auto; font-family: monospace; font-size: 12px; color: #86efac;
+            background: #060a14; border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; height: 280px; overflow-y: auto; font-family: monospace; font-size: 12px; color: #93c5fd;
         }
         .console-form { display: flex; gap: 8px; margin-top: 10px; }
 
@@ -157,12 +159,12 @@
         <div class="brand">
             <div class="brand-badge">MC</div>
             <div>
-                <div style="font-weight:700;font-size:14px;" id="side-name">ObsidianServerx</div>
-                <div style="font-size:11px;color:#4ade80;" id="side-status">● Asleep</div>
+                <div style="font-weight:700;font-size:14px;" id="side-name">DR Survival Server</div>
+                <div style="font-size:11px;color:#93c5fd;" id="side-status">● Asleep</div>
             </div>
         </div>
         <div style="display:flex;gap:6px;">
-            <button class="btn btn-green" style="flex:1;" onclick="setPower('ONLINE')">Start</button>
+            <button class="btn btn-blue" style="flex:1;" onclick="setPower('ONLINE')">Start</button>
             <button class="btn btn-amber" onclick="setPower('RESTARTING')">↻</button>
             <button class="btn btn-red" onclick="setPower('OFFLINE')">■</button>
         </div>
@@ -183,7 +185,7 @@
             <div style="display:flex;align-items:center;gap:10px;">
                 <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
                 <strong>Servers</strong>
-                <span style="color:var(--muted);font-size:13px;">/ <span id="top-server-name">ObsidianServerx</span></span>
+                <span style="color:var(--muted);font-size:13px;">/ <span id="top-server-name">DR Survival Server</span></span>
             </div>
             <span style="font-size:12px;color:var(--muted);">Frontend Preview (API Not Connected)</span>
         </header>
@@ -197,7 +199,7 @@
                         <div style="color:var(--muted);font-size:13px;">Your world is saved. Start it here or connect via address once live.</div>
                     </div>
                     <div style="display:flex;gap:8px;">
-                        <button class="btn btn-green" onclick="setPower('ONLINE')">Start server</button>
+                        <button class="btn btn-blue" onclick="setPower('ONLINE')">Start server</button>
                         <button class="btn btn-red" onclick="setPower('OFFLINE')">Stop</button>
                     </div>
                 </div>
@@ -229,7 +231,7 @@
                     <div class="meta-box">
                         <div>
                             <div class="stat-label">SERVER ADDRESS</div>
-                            <div class="mono" id="ip-text">obsidianservers669.mcsh.gg</div>
+                            <div class="mono" id="ip-text">play.itz.dila.host</div>
                         </div>
                         <button class="btn btn-ghost" onclick="copyIp()">Copy</button>
                     </div>
@@ -238,7 +240,7 @@
                             <div class="stat-label">VERSION</div>
                             <div class="mono">Minecraft Paper 1.21.11</div>
                         </div>
-                        <span style="font-size:12px;color:#86efac;">Java</span>
+                        <span style="font-size:12px;color:#93c5fd;">Java</span>
                     </div>
                 </div>
 
@@ -255,7 +257,7 @@
                         <div class="form-grid">
                             <div>
                                 <label>Max Players</label>
-                                <input type="number" id="cfg-players" value="67">
+                                <input type="number" id="cfg-players" value="20">
                             </div>
                             <div>
                                 <label>Gamemode</label>
@@ -269,8 +271,8 @@
                                 <label>Difficulty</label>
                                 <select id="cfg-difficulty">
                                     <option value="peaceful">Peaceful</option>
-                                    <option value="easy" selected>Easy</option>
-                                    <option value="normal">Normal</option>
+                                    <option value="easy">Easy</option>
+                                    <option value="normal" selected>Normal</option>
                                     <option value="hard">Hard</option>
                                 </select>
                             </div>
@@ -302,7 +304,7 @@
                         <h3 style="margin:0 0 12px;">Server display</h3>
                         <label>Server icon</label>
                         <div class="icon-drop">
-                            <img id="icon-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%231e293b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='11'%3EICON%3C/text%3E%3C/svg%3E" alt="icon">
+                            <img id="icon-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%231e293b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2393c5fd' font-size='11'%3EICON%3C/text%3E%3C/svg%3E" alt="icon">
                             <div style="font-size:12px;color:var(--muted);">
                                 Drop a picture or tap to choose (PNG/JPG).
                             </div>
@@ -323,7 +325,7 @@
                     <div class="console-box" id="console-log">[Panel] Ready. Connect a backend WebSocket for live logs.</div>
                     <div class="console-form">
                         <input type="text" id="cmd-input" placeholder="Enter command (e.g. list, say hello)">
-                        <button class="btn btn-green" onclick="sendCmd()">Send</button>
+                        <button class="btn btn-blue" onclick="sendCmd()">Send</button>
                     </div>
                 </div>
             </section>
@@ -366,7 +368,7 @@
             if (state === 'ONLINE') {
                 title.textContent = 'Online';
                 sideStatus.textContent = '● Online';
-                sideStatus.style.color = '#4ade80';
+                sideStatus.style.color = '#60a5fa';
                 cpu.textContent = '18.4%';
                 ram.textContent = '2.1 GB';
                 uptime.textContent = '0m 12s';
@@ -428,7 +430,6 @@
             log.scrollTop = log.scrollHeight;
         }
 
-        // Load server id from URL if present
         const sid = new URLSearchParams(location.search).get('id');
         if (sid) {
             document.getElementById('top-server-name').textContent = sid;
